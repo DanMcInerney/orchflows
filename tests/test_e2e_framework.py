@@ -86,14 +86,14 @@ class CatalogTests(unittest.TestCase):
             write_json(source / 'plugin.json', {'name': 'sample', 'version': '1'})
             (source / 'skills').mkdir()
             (source / 'skills/SKILL.md').write_text('Instructions')
-            (source / 'trials').mkdir()
-            (source / 'trials/expected-behavior.md').write_text('Secret answer')
+            (source / 'evals').mkdir()
+            (source / 'evals/expected-behavior.md').write_text('Secret answer')
             before = snapshot(source)
             result = copy_package(source, root / 'copy')
             self.assertEqual(snapshot(source), before)
-            self.assertFalse((root / 'copy/trials').exists())
+            self.assertFalse((root / 'copy/evals').exists())
             self.assertEqual((root / 'copy/skills/SKILL.md').read_text(), 'Instructions')
-            self.assertIn('trials/expected-behavior.md', result['excluded'])
+            self.assertIn('evals/expected-behavior.md', result['excluded'])
 
 
 class SuitePlanTests(unittest.TestCase):

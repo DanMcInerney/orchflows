@@ -75,10 +75,10 @@ def _manifest(root: Path) -> dict:
 
 
 def _files(root: Path, *, core: bool) -> list[Path]:
-    """Enumerate deployable bytes without following links, caches, tests or evaluator-only trials."""
+    """Enumerate deployable bytes without following links, caches, tests or evaluator-only evals."""
     if core:
         return package_files.files(root, entries=CORE_ENTRIES, skip={"tests", "example-workflows"})
-    return package_files.files(root, skip={"trials"})
+    return package_files.files(root, skip={"evals"})
 
 
 def _validate_core(root: Path) -> dict:
@@ -208,7 +208,7 @@ def _example_differs(home: Path, source: Path, example: str) -> bool | None:
     if not example_source.is_dir():
         return None
     try:
-        return not package_files.same(example_source, home / "libraries" / example, skip={"trials"})
+        return not package_files.same(example_source, home / "libraries" / example, skip={"evals"})
     except (OSError, ValueError):
         return None
 

@@ -12,7 +12,7 @@ from checks import run
 from common import digest, snapshot, write_json
 
 CASES = ROOT / 'tests/e2e/cases'
-CORRUPT_EXPORT = ROOT / 'example-workflows/short-video/trials/corrupt-export'
+CORRUPT_EXPORT = ROOT / 'example-workflows/short-video/evals/corrupt-export'
 EXPORT_SIZE = (CORRUPT_EXPORT / 'fixtures/export.mp4').stat().st_size
 
 
@@ -78,7 +78,7 @@ class MissingReviewConditionTests(CaseCheckTests):
 
 class DelegationTests(CaseCheckTests):
     """Both host adapters index agents by parent: Claude children name the session, grandchildren parentAgentId."""
-    HOOK = ROOT / 'example-workflows/shared/trials/compare-small/check.py'
+    HOOK = ROOT / 'example-workflows/shared/evals/compare-small/check.py'
     ONE = 'The named workflow launches exactly one comparer'
     ONLY_ROOT = 'Only the coordinator launches agents'
 

@@ -44,7 +44,7 @@ def collect(host, identifier, destination, home=None):
         agent['raw'] = str(raw)
         agent['events_path'] = str(normalized)
     result = {'host': host, 'root_id': identifier, 'agents': agents, 'gaps': gaps,
-              'scope': 'Recorded native descendants; independently launched CLI trials require their own session IDs.'}
+              'scope': 'Recorded native descendants; independently launched CLI evals require their own session IDs.'}
     write_json(destination / 'index.json', result)
     return result
 

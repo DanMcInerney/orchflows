@@ -26,7 +26,7 @@ Each library below explains its inputs, dependencies, bounds and current limits.
 | [Gauntlet loop](gauntlet-loop/README.md) | Loop each piece through a builder and a fresh blind critic until it beats a real reference; uses shared comparison |
 | [Evolve](evolve/README.md) | Improve and retain artifacts with its own evaluation and confirmation policy |
 | [Benchmaker](benchmaker/README.md) | Build benchmarks of hard tasks that survive a blind audit, an adversary and calibration; measure how well they separate systems; review using Shared |
-| [Export workflow](export-workflow/README.md) | Export a standalone native skill and trial its behavior; uses Shared review |
+| [Export workflow](export-workflow/README.md) | Export a standalone native skill and eval its behavior; uses Shared review |
 | [Self-improve](self-improve/README.md) | Improve instructions from observed history and current evidence |
 | [Orchflows review](orchflows-review/README.md) | Review Orchflows' architecture, workflow design, wording and bugs against its purpose; apply reviewed findings on unmerged branches; uses Shared |
 
@@ -57,4 +57,4 @@ Install complete packages and every declared dependency with `setup --example NA
 
 ## Examples are starting points, not proof
 
-Some libraries have only partial native validation. Each README states its limits. Executable trials live beside workflows under `trials/<case>/`; the [E2E framework](../tests/e2e/README.md) runs selected cases concurrently and audits their evidence. A documented scenario or passing static check does not establish that the workflow succeeded.
+Some libraries have only partial native validation. Each README states its limits. Executable evals live beside workflows under `evals/<case>/`; the [E2E framework](../tests/e2e/README.md) runs selected cases concurrently and audits their evidence. A documented scenario or passing static check does not establish that the workflow succeeded.

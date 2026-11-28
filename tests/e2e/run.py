@@ -1,4 +1,4 @@
-"""Opt-in native trials and independent process audits; --plan launches no agents."""
+"""Opt-in native evals and independent process audits; --plan launches no agents."""
 import argparse
 import asyncio
 import json
@@ -14,7 +14,7 @@ from hosts import EFFORT_HELP, JOBS, MODEL_HELP, get_host, requested
 from judging import aggregate, audit_run
 from scheduler import Scheduler
 from sealing import seal
-from trial import Trial, observed
+from eval_run import Eval, observed
 
 
 async def run_case(case, number, root, host, scheduler, sources, audit_seconds):
@@ -31,8 +31,8 @@ async def run_case(case, number, root, host, scheduler, sources, audit_seconds):
         missing = set(case.config.get('requires', [])) - host.capabilities
         if missing:
             raise ValueError('Unsupported capabilities: ' + ', '.join(sorted(missing)))
-        trial = Trial(case, path, host, scheduler, sources)
-        target = await trial.execute()
+        ev = Eval(case, path, host, scheduler, sources)
+        target = await ev.execute()
         checks['checks'] = [v for stage in target['stages'] for v in stage['violations']]
         hook = path / 'evaluation/check.py'
         if hook.exists():
@@ -160,7 +160,7 @@ async def execute(args, selected, sources):
     summary['interrupted'] = interrupted
     write_json(output / 'summary.json', summary)
     starved = sum('Suite deadline before admission' in r['gaps'] for r in results)
-    lines = ['# Native trial results', '', f"{summary['seconds']} seconds; peak {scheduler.peak} harness sessions; "
+    lines = ['# Native eval results', '', f"{summary['seconds']} seconds; peak {scheduler.peak} harness sessions; "
              f"{starved} of {len(results)} attempts not admitted before the suite deadline.", '',
              '| Case | Attempt | Assessment |', '| --- | --- | --- |']
     lines += [f"| {r['case']} | {r['attempt']} | {r['assessment']} |" for r in results]

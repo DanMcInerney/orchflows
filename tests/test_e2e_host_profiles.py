@@ -24,7 +24,7 @@ class HostProfileTests(unittest.TestCase):
         case = self.root / 'authoring-case'
         write_json(case / 'case.json', {'packages': ['orchflows'], 'profile': 'authoring'})
         (case / 'request.md').write_text('Author a reusable workflow with local fake effects.')
-        (case / 'expected-behavior.md').write_text('Complete the authoring and trial requirements.')
+        (case / 'expected-behavior.md').write_text('Complete the authoring and eval requirements.')
         selected = discover([self.root])[self.root.name + '/authoring-case']
         self.assertEqual(selected.config['profile'], 'authoring')
         write_json(case / 'case.json', {'packages': ['orchflows'], 'profile': 'audit'})
@@ -118,7 +118,7 @@ class HostProfileTests(unittest.TestCase):
         self.assertEqual(command[command.index('--effort') + 1], 'low')
         self.assertEqual(read_json(self.root / 'claude-override' / 'claude-launch.json')['requested_effort']['--effort'], 'low')
 
-    def test_trials_default_to_cheap_models(self):
+    def test_evals_default_to_cheap_models(self):
         import hosts
         with mock.patch('hosts.codex.Codex', side_effect=lambda *a: a), mock.patch('hosts.claude.Claude', side_effect=lambda *a: a):
             self.assertEqual(hosts.get_host('codex'), (None, 'gpt-5.6-luna', 'medium'))

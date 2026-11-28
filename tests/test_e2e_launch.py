@@ -12,7 +12,7 @@ from hosts.claude import Claude
 from judging import aggregate, packet
 from run import run_case
 from scheduler import Scheduler
-from trial import interpreter_conditions, launch_checks
+from eval_run import interpreter_conditions, launch_checks
 
 FORK_CALL = {'source': 'spawn_call', 'api': 'codex-v1', 'tool': 'exec', 'call_id': 'call-1', 'line': 36,
              'arguments': [{'fork_context': True}], 'indicates': 'inherited'}

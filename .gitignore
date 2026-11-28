@@ -1,11 +1,11 @@
-# Local reports, generated projects and trial runs.
+# Local reports, generated projects and eval runs.
 /reports/
 /benchmarks/
 /artifacts/
 /design/
 /example-workflows/nightbind/
-/example-workflows/evolve/trials/decision-quality/
-/example-workflows/evolve/trials/self-evolution/
+/example-workflows/evolve/evals/decision-quality/
+/example-workflows/evolve/evals/self-evolution/
 
 # Machine-local workspaces, dependencies and caches.
 /.local/

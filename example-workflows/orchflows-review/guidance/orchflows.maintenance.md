@@ -24,6 +24,6 @@ Keep changes separable so any one can be reverted, and update every consumer of 
 ## Review
 
 Flag:
-- edits to trial expected behavior;
+- edits to eval expected behavior;
 - relocations that lose meaning or no longer reach their consumers;
 - instructions added for weaker-model mistakes.

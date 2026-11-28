@@ -3,7 +3,7 @@
     "orchflows"
   ],
   "covers": [
-    "synthetic-trials",
+    "synthetic-evals",
     "simulated-effects"
   ],
   "timeout_seconds": 300,

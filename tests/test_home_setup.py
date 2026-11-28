@@ -90,7 +90,7 @@ class HomeSetupTests(unittest.TestCase):
         write(self.source / ".git/config", "never copy source git")
         write(self.source / "tests/large-output.json", "never copy root tests")
         write(self.source / "scripts/__pycache__/discard.pyc", "never copy cache")
-        write(self.example / "trials/case/expected-behavior.md", "Evaluator-only; never install.\n")
+        write(self.example / "evals/case/expected-behavior.md", "Evaluator-only; never install.\n")
         result = self.install(example=True)
         core = Path(result["core"]["package_root"])
         self.assertEqual(result["core"]["status"], "installed")
@@ -105,8 +105,8 @@ class HomeSetupTests(unittest.TestCase):
         for relative in (".git", "tests", "example-workflows", "scripts/__pycache__"):
             self.assertFalse((core / relative).exists(), relative)
         installed = self.home / "libraries/social-search"
-        self.assertFalse((installed / "trials").exists())
-        shutil.rmtree(self.example / "trials")
+        self.assertFalse((installed / "evals").exists())
+        shutil.rmtree(self.example / "evals")
         self.assertEqual(snapshot(self.example), snapshot(installed))
         self.assertEqual(orchflows.doctor(self.home)["checks"]["core"]["version"], "7.8.9")
         self.assertEqual(orchflows.doctor(self.home)["status"], "ready")
@@ -296,7 +296,7 @@ class HomeSetupTests(unittest.TestCase):
 
     def test_preserved_example_reports_drift_from_source_without_overwriting(self) -> None:
         self.assertNotIn("differs_from_source", self.install(example=True)["example"])
-        write(self.example / "trials/case/request.md", "Evaluator-only; never compared.\n")
+        write(self.example / "evals/case/request.md", "Evaluator-only; never compared.\n")
         self.assertIs(self.install(example=True)["example"]["differs_from_source"], False)
         copy = self.home / "libraries/social-search/README.md"
         for change in (lambda: write(copy, "Owner's edit.\n"), lambda: write(self.example / "skills/sample/NEW.md", "Newer source.\n")):

@@ -51,7 +51,7 @@ def copy_package(source, destination):
     core = identity['name'] == 'orchflows'
     for path in orchflows._files(source, core=True) if core else package_files.files(source):
         relative = path.relative_to(source)
-        if any(part in {'trials', 'tests'} for part in relative.parts):
+        if any(part in {'evals', 'tests'} for part in relative.parts):
             excluded.append(relative.as_posix())
             continue
         target = destination / relative

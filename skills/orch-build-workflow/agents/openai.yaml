@@ -1,6 +1,6 @@
 interface:
   display_name: "Orch Build Workflow"
-  short_description: "Build reusable workflows with simulated trials."
+  short_description: "Build reusable workflows with simulated evals."
 
 policy:
   allow_implicit_invocation: false

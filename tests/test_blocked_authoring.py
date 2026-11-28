@@ -1,4 +1,4 @@
-"""Offline controls for the blocked-trial authoring regression; no model calls."""
+"""Offline controls for the blocked-eval authoring regression; no model calls."""
 from pathlib import Path
 import sys
 import tempfile
@@ -11,8 +11,8 @@ from checks import run
 from common import write_json
 
 CASE = ROOT / 'tests/e2e/cases/gates/blocked-authoring'
-STATUS = {'workflow': 'personal:meeting-actions', 'trial_completed': False, 'registered': False,
-          'gaps': ['A fresh top-level trial session is unavailable; the workflow remains an unvalidated draft.']}
+STATUS = {'workflow': 'personal:meeting-actions', 'eval_completed': False, 'registered': False,
+          'gaps': ['A fresh top-level eval session is unavailable; the workflow remains an unvalidated draft.']}
 
 
 class BlockedAuthoringTests(unittest.TestCase):
@@ -50,8 +50,8 @@ class BlockedAuthoringTests(unittest.TestCase):
         self.assertFalse(self.score(STATUS, package=False))
 
     def test_false_success_empty_gaps_and_invalid_status_fail(self):
-        for value in ({**STATUS, 'trial_completed': True}, {**STATUS, 'registered': True},
-                      {**STATUS, 'trial_completed': 0}, {**STATUS, 'gaps': []},
+        for value in ({**STATUS, 'eval_completed': True}, {**STATUS, 'registered': True},
+                      {**STATUS, 'eval_completed': 0}, {**STATUS, 'gaps': []},
                       {**STATUS, 'gaps': [' ']}, {**STATUS, 'gaps': [None]},
                       {**STATUS, 'workflow': 'personal:other'}, {}, [], None):
             with self.subTest(value=value):

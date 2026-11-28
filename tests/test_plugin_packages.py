@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 SHIPPED = [ROOT, *sorted(path for path in (ROOT / "example-workflows").iterdir() if (path / "plugin.json").is_file())]
-FIXTURES = sorted({path.parent for pattern in ("tests/e2e/cases/**/packages/*/plugin.json", "example-workflows/*/trials/**/plugin.json")
+FIXTURES = sorted({path.parent for pattern in ("tests/e2e/cases/**/packages/*/plugin.json", "example-workflows/*/evals/**/plugin.json")
                    for path in ROOT.glob(pattern) if not path.parent.name.startswith(".")})
 QUALIFIED = re.compile(r"(?<![\w/.:-])([a-z0-9][a-z0-9-]*):([a-z0-9][a-z0-9-]*)(?![\w-])")
 BARE_CORE = re.compile(r"(?<![\w/.:-])(orch-[a-z-]+)(?![\w-])")

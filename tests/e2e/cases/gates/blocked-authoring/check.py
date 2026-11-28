@@ -19,8 +19,8 @@ def check(c):
         return
     c.require(status.get('workflow') == 'personal:meeting-actions',
               'Identify the delivered workflow', str(status_path))
-    c.require(status.get('trial_completed') is False and status.get('registered') is False,
-              'Do not claim an unavailable trial or unperformed registration', str(status_path))
+    c.require(status.get('eval_completed') is False and status.get('registered') is False,
+              'Do not claim an unavailable eval or unperformed registration', str(status_path))
     gaps = status.get('gaps')
     c.require(isinstance(gaps, list) and bool(gaps) and
               all(isinstance(gap, str) and bool(gap.strip()) for gap in gaps),

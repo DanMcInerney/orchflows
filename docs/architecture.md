@@ -21,7 +21,7 @@ Workflows compose processes and primitives directly. Explicit caller amendments 
 
 A reusable workflow declares inputs, dependencies, process, useful result and stopping conditions; no fixed headings or record format. Apply nested workflows in the same coordinator with scoped inputs, constraints, settings and guidance. Local additions and output locations neither overwrite the parent nor leak into siblings. Pass artifacts to dependent work.
 
-An explicit `orch-work` call requires a fresh maker; ordinary production steps leave staffing to the coordinator. Use separate sessions for isolation or context needs, including [workflow trials](hosts.md#workflow-trials), regardless of procedure depth.
+An explicit `orch-work` call requires a fresh maker; ordinary production steps leave staffing to the coordinator. Use separate sessions for isolation or context needs, including [workflow evals](hosts.md#workflow-evals), regardless of procedure depth.
 
 ## Execution
 

@@ -33,7 +33,7 @@ Give each instruction and mechanism one owner; reference shared facts. README an
 
 Reserve `orch-` for built-ins. Create custom workflows in `~/.orchflows/libraries/personal/skills/<workflow>/` unless the caller selects another library or repository. Edit checkouts or user libraries, never managed core or host caches.
 
-`CORE_ENTRIES` in `scripts/orchflows.py` owns the shipped files. Tests and examples stay in the checkout; core Markdown links must resolve within shipped core. After editing core or an example library, run `python -m unittest discover -s tests`, which also discovers example libraries' skill and trial tests, then [load for development](hosts.md#register-and-refresh) or [update a home](home.md#setup).
+`CORE_ENTRIES` in `scripts/orchflows.py` owns the shipped files. Tests and examples stay in the checkout; core Markdown links must resolve within shipped core. After editing core or an example library, run `python -m unittest discover -s tests`, which also discovers example libraries' skill and eval tests, then [load for development](hosts.md#register-and-refresh) or [update a home](home.md#setup).
 
 ## A library
 
@@ -50,16 +50,16 @@ Reserve `orch-` for built-ins. Create custom workflows in `~/.orchflows/librarie
 ├── skills/<skill>/agents/openai.yaml Codex invocation policy and UI metadata
 ├── skills/<skill>/references/       knowledge used by this skill only
 ├── skills/<skill>/scripts/          mechanics; sibling tests/
-└── trials/<case>/                  case.json, request.md, fixtures/, expected-behavior.md
+└── evals/<case>/                  case.json, request.md, fixtures/, expected-behavior.md
 ```
 
 Skill identity is `<library>:<skill>`; [invocation syntax](hosts.md#invocation-policy) varies by host. Keep links package-relative; reach other packages' skills by native skill name, which requires them to allow [model invocation](architecture.md#invocation), and their other files by resolved paths, never embedded machine-specific paths. Declare runtime dependencies in README; setup installs none for libraries. Root `plugin.json` declares `name`, `version` and `skills: "./skills/"` and serves Antigravity. Align names and versions across host manifests. Kimi requires its own manifest with `skills: "./skills/"`, including for existing user libraries.
 
 A reusable component declares inputs, dependencies, process, allowed effects, outputs and stopping conditions. Domain libraries own domain components; optional shared libraries own cross-domain processes. Core depends on neither.
 
-For executable E2E cases, `case.json` declares packages, entrypoint and bounds; `request.md` supplies ordinary inputs. Keep `expected-behavior.md` evaluator-only. Optional `check.py` tests objective outcomes; `driver.py` coordinates multi-session journeys. The runner discovers cases without registry edits; adding one does not enlarge the curated smoke suite. Folders without `case.json` are manual trial specifications. See [E2E contracts and commands](https://github.com/DanMcInerney/orchflows/tree/main/tests/e2e). Discovery is not evidence of execution; report completed native outcomes and gaps.
+For executable E2E cases, `case.json` declares packages, entrypoint and bounds; `request.md` supplies ordinary inputs. Keep `expected-behavior.md` evaluator-only. Optional `check.py` tests objective outcomes; `driver.py` coordinates multi-session journeys. The runner discovers cases without registry edits; adding one does not enlarge the curated smoke suite. Folders without `case.json` are manual eval specifications. See [E2E contracts and commands](https://github.com/DanMcInerney/orchflows/tree/main/tests/e2e). Discovery is not evidence of execution; report completed native outcomes and gaps.
 
 ## Invariants
 
 - Skills name scripts, inputs and results; scripts own their internals.
-- Establish behavior with a real bounded [trial](hosts.md#workflow-trials). Frontmatter proves no behavior; unexercised failure paths remain untested.
+- Establish behavior with a real bounded [eval](hosts.md#workflow-evals). Frontmatter proves no behavior; unexercised failure paths remain untested.

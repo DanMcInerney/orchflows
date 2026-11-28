@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Self Improve",
     "shortDescription": "Improve workflows and setup from native agent history.",
-    "longDescription": "Inspect selected history, check current conditions and make focused corrections with a bounded trial and independent review.",
+    "longDescription": "Inspect selected history, check current conditions and make focused corrections with a bounded eval and independent review.",
     "developerName": "orchflows",
     "category": "Productivity",
     "capabilities": [],

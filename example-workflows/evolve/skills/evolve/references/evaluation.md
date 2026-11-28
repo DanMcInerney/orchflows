@@ -17,7 +17,7 @@ Before search, calibrate on the seed and an obvious defect or contrast: detect v
 
 For repeatable tasks, separate public development from reserved confirmation inputs, withheld from makers. Record exposure: shared filesystems do not enforce secrecy. Confirmation feedback used in proposals becomes regression evidence; refresh representative cases during long runs. Independent viewing of one artwork confirms preference, not task generalization.
 
-For authoring workflow or harness changes, apply core `docs/hosts.md#workflow-trials`: synthetic inputs, read-only supplied references and simulated external effects. Real independent judgments remain required; simulation establishes no live integration.
+For authoring workflow or harness changes, apply core `docs/hosts.md#workflow-evals`: synthetic inputs, read-only supplied references and simulated external effects. Real independent judgments remain required; simulation establishes no live integration.
 
 ## Judge prompt
 

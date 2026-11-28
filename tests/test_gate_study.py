@@ -99,7 +99,7 @@ class GateStudyTests(unittest.TestCase):
                              (CASES / 'save-dynamic' / relative).read_bytes())
 
     def test_fresh_reuse_requests_explicit_workspace_root_outputs(self):
-        class RecordingTrial:
+        class RecordingEval:
             def __init__(self, name):
                 self.case = SimpleNamespace(path=CASES / name)
                 self.stages, self.gaps, self.requests = [], [], {}
@@ -115,11 +115,11 @@ class GateStudyTests(unittest.TestCase):
 
         for name in ('build-reuse', 'save-dynamic'):
             with self.subTest(name=name):
-                trial = RecordingTrial(name)
-                asyncio.run(load_hook(CASES / name / 'driver.py').run(trial))
-                self.assertEqual(set(trial.requests), {'author', 'changed', 'empty'})
+                ev = RecordingEval(name)
+                asyncio.run(load_hook(CASES / name / 'driver.py').run(ev))
+                self.assertEqual(set(ev.requests), {'author', 'changed', 'empty'})
                 for stage in ('changed', 'empty'):
-                    request = trial.requests[stage]
+                    request = ev.requests[stage]
                     self.assertIn('directly in the workspace root', request)
                     self.assertIn('./plan.json', request)
                     self.assertIn('./brief.md', request)

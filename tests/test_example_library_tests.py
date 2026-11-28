@@ -1,7 +1,7 @@
-"""Run the unit tests that example libraries ship with their skills and trials.
+"""Run the unit tests that example libraries ship with their skills and evals.
 
 Core discovery only scans tests/, so this module loads `example-workflows/*/skills/*/tests/test*.py` and
-`example-workflows/*/trials/*/tests/test*.py` itself. Each file is imported under a name built from its path,
+`example-workflows/*/evals/*/tests/test*.py` itself. Each file is imported under a name built from its path,
 so equal file names in different libraries never collide, and each file puts what it imports on sys.path.
 """
 
@@ -13,7 +13,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PATTERNS = ("*/skills/*/tests/test*.py", "*/trials/*/tests/test*.py")
+PATTERNS = ("*/skills/*/tests/test*.py", "*/evals/*/tests/test*.py")
 LOADED = []
 
 

@@ -4,8 +4,8 @@ Host behavior varies by version. No check below establishes authenticated workfl
 
 | Host | Last verified locally | Documentation last checked |
 | --- | --- | --- |
-| Codex | 0.144.0 installer commands, 2026-09-16; 0.156.0 native E2E trials, 2026-09-22 | Skills and delegation 2026-09-21; 0.155.1 on 2026-09-22 |
-| Claude Code | 2.1.270 installer commands, 2026-09-16; loading by name in native trials; 2.1.280 same-version plugin refresh and native E2E trials, 2026-09-22 | 2.1.280 (required for Opus 5.5), 2026-09-22 |
+| Codex | 0.144.0 installer commands, 2026-09-16; 0.156.0 native E2E evals, 2026-09-22 | Skills and delegation 2026-09-21; 0.155.1 on 2026-09-22 |
+| Claude Code | 2.1.270 installer commands, 2026-09-16; loading by name in native evals; 2.1.280 same-version plugin refresh and native E2E evals, 2026-09-22 | 2.1.280 (required for Opus 5.5), 2026-09-22 |
 | Antigravity (`agy`) | CLI 1.0.14 installation and discovery, 2026-09-16 | CLI 1.2.6, 2026-09-21 |
 | Kimi Code | Installed 0.29.0 predates documented plugin and model-pool support; native loading unverified | 2.0.2, 2026-09-21 |
 | Grok Build | 1.0.5 installation and discovery, 2026-09-16 | 2026-09-16 |
@@ -132,15 +132,15 @@ Grok's full-capability type is `general-purpose`; `explore`/`plan` cannot run sh
 
 Antigravity documents `invoke_subagent` with fresh context; `self` retains parent instructions/tools. Pass assignment guidance and inputs explicitly. Native messaging wakes idle children; nesting is limited to ten child levels. Use controls exposed by the installed version. [Subagents](https://www.agy.dev/docs/subagents/).
 
-## Workflow trials
+## Workflow evals
 
-Manual trial requests write `[invoke <library>:<skill>]` where the tester types the host's [explicit invocation](#invocation-policy); plain-text names cannot start manual-only skills. Use a disposable workspace and realistic synthetic fixtures covering relevant formats and failures. Supplied documents inform fixtures and remain read-only. Point mutable workflow inputs at disposable synthetic copies; execute required mutations there. Copy real content only when essential and authorized for that trial; never transform originals.
+Manual eval requests write `[invoke <library>:<skill>]` where the tester types the host's [explicit invocation](#invocation-policy); plain-text names cannot start manual-only skills. Use a disposable workspace and realistic synthetic fixtures covering relevant formats and failures. Supplied documents inform fixtures and remain read-only. Point mutable workflow inputs at disposable synthetic copies; execute required mutations there. Copy real content only when essential and authorized for that eval; never transform originals.
 
-Replace external reads with fixtures where possible and external writes with local fakes capturing proposed payloads. Email/calendar trials produce drafts and fake receipts, never real messages/invitations. Verify service sandboxes or dry-runs cannot reach live resources; withhold production credentials and disable outbound access where available. Directories alone do not isolate APIs. Skip uncontainable branches and report gaps. Authoring does not authorize live execution; live trials require an explicit request covering those effects.
+Replace external reads with fixtures where possible and external writes with local fakes capturing proposed payloads. Email/calendar evals produce drafts and fake receipts, never real messages/invitations. Verify service sandboxes or dry-runs cannot reach live resources; withhold production credentials and disable outbound access where available. Directories alone do not isolate APIs. Skip uncontainable branches and report gaps. Authoring does not authorize live execution; live evals require an explicit request covering those effects.
 
-Trial composing workflows in a fresh separate top-level session with its own coordinator, ordinary inputs and declared dependencies; exclude authoring history and expected answers. Only the authoring coordinator launches it; workers must not launch trials or become nested coordinators. Nondelegating leaves may be trialed through `orch-work`. Report unavailable required independent sessions as validation gaps.
+Evaluate composing workflows in a fresh separate top-level session with its own coordinator, ordinary inputs and declared dependencies; exclude authoring history and expected answers. Only the authoring coordinator launches it; workers must not launch evals or become nested coordinators. Nondelegating leaves may be evaluated through `orch-work`. Report unavailable required independent sessions as validation gaps.
 
-Keep outputs outside packages. Required independent judgments need real reviewers, never service fakes. Record fixture/source identities, preparation, interventions, simulated effects and untested integrations. Verify unchanged references, required fixture mutations and captured outbound effects. Audit native launches, assignments and continuations; only the trial coordinator directs agents. Verify model/effort in native metadata and guidance in assignment context. Simulation establishes local behavior, not live integration.
+Keep outputs outside packages. Required independent judgments need real reviewers, never service fakes. Record fixture/source identities, preparation, interventions, simulated effects and untested integrations. Verify unchanged references, required fixture mutations and captured outbound effects. Audit native launches, assignments and continuations; only the eval coordinator directs agents. Verify model/effort in native metadata and guidance in assignment context. Simulation establishes local behavior, not live integration.
 
 ## Model and effort
 

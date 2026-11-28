@@ -131,7 +131,7 @@ class Codex:
         return [part for key, value in settings.items() for part in ('-c', key + '=' + toml(value))]
 
     def prepare(self, workspace, packages):
-        """Run before Trial snapshots so loaded package bytes are invariants."""
+        """Run before Eval snapshots so loaded package bytes are invariants."""
         workspace = Path(workspace)
         runtime, copies = {}, {}
         for name, source in packages.items():
@@ -243,7 +243,7 @@ class Codex:
             if context.get('sandbox_policy', {}).get('type') != 'read-only':
                 gaps.append('Read-only audit sandbox not established in native metadata')
         network_condition = ('Authoring profile explicitly permits workspace shell network access for nested host inference; '
-                             'this is general network permission, with task-facing effects constrained by the trial request. '
+                             'this is general network permission, with task-facing effects constrained by the eval request. '
                              if launch.get('profile') == 'authoring' else
                              'Workspace shell network access is disabled; audit keeps read-only sandbox defaults. ')
         return {'session_id': identifier, 'model': context.get('model'),

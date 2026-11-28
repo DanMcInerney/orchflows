@@ -21,7 +21,7 @@ class Case:
 
 def discover(extra_roots=()):
     roots = [('core', HERE / 'cases')]
-    roots += [(p.name, p / 'trials') for p in sorted((ROOT / 'example-workflows').iterdir()) if p.is_dir()]
+    roots += [(p.name, p / 'evals') for p in sorted((ROOT / 'example-workflows').iterdir()) if p.is_dir()]
     roots += [(Path(p).name, Path(p).resolve()) for p in extra_roots]
     cases = {}
     for prefix, root in roots:
@@ -95,7 +95,7 @@ def overrides(extra_roots=()):
 
 
 def packages_for(case, extra_roots=()):
-    # Explicit roots win over defaults so matched trials can run old and new packages from one harness.
+    # Explicit roots win over defaults so matched evals can run old and new packages from one harness.
     sources = {**_defaults(), **_named(map(Path, extra_roots))}
     if (case.path / 'packages').is_dir():
         _named(sorted((case.path / 'packages').iterdir()), sources)

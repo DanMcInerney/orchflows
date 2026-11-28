@@ -109,7 +109,7 @@ class ClaudeAdapterTests(unittest.TestCase):
         self.assertEqual(Claude.environment, {'CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS': '0'})
 
     def test_default_command_line_per_profile(self):
-        """The whole launch line: a change here changes every Claude trial."""
+        """The whole launch line: a change here changes every Claude eval."""
         import hosts
         self.enterContext(patch.dict(os.environ))
         os.environ.pop('CLAUDE_CODE_EFFORT_LEVEL', None)

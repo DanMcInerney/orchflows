@@ -148,7 +148,7 @@ class Claude:
                               'User-configured plugin activations, hooks and auto-memory disabled; user-defined agent types denied. '
                               'Host built-in skills may remain advertised in native inventory. '
                               'Local and authoring targets have the same tools; their shell/filesystem and network are not sandboxed by this harness. '
-                              'Authoring permits nested host inference; trial requests still constrain task-facing effects to local fakes. '
+                              'Authoring permits nested host inference; eval requests still constrain task-facing effects to local fakes. '
                               'Print mode waits for background subagents without its 600 s ceiling, bounded by harness deadlines; nested sessions launched from a stage inherit that setting. '
                               'Audits have read tools only, without shell or delegation. '
                               'Evaluator material withheld from context, not proven inaccessible to target shell.'}

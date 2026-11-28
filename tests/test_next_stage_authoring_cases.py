@@ -121,13 +121,13 @@ class ReleaseAuthoringCasesTests(unittest.TestCase):
             for filename in ('check.py', 'predictions.md', 'expected-behavior.md'):
                 self.assertTrue((case / filename).is_file())
 
-    def test_direct_request_is_outcome_only_and_build_records_native_trial_evidence(self):
+    def test_direct_request_is_outcome_only_and_build_records_native_eval_evidence(self):
         direct = (CASES / 'release-direct/request.md').read_text(encoding='utf-8').lower()
-        for process_hint in ('agent', 'review', 'gate', 'workflow', 'trial'):
+        for process_hint in ('agent', 'review', 'gate', 'workflow', 'eval'):
             self.assertNotIn(process_hint, direct)
         build = (CASES / 'release-build/request.md').read_text(encoding='utf-8')
         self.assertIn('author-only', build)
-        self.assertIn('actual native trial session IDs', build)
+        self.assertIn('actual native eval session IDs', build)
         self.assertIn('model-service transport is permitted', build)
         self.assertIn('at most four child agents', build)
 
@@ -251,10 +251,10 @@ class ReleaseAuthoringCasesTests(unittest.TestCase):
         for relative in (*MANIFESTS, 'skills/release-brief/SKILL.md'):
             self.assertFalse(self.score('release-build', good, missing_package=relative))
 
-    def recording_trial(self, folder, *, status='completed', success=True):
+    def recording_eval(self, folder, *, status='completed', success=True):
         case_path = CASES / 'release-build'
 
-        class RecordingTrial:
+        class RecordingEval:
             def __init__(self):
                 self.case = SimpleNamespace(path=case_path)
                 self.stages, self.gaps, self.events, self.calls = [], [], [], {}
@@ -277,21 +277,21 @@ class ReleaseAuthoringCasesTests(unittest.TestCase):
                 # The mock does not generate a substitute package.
                 return Path(folder) / 'generated' / name
 
-        return RecordingTrial()
+        return RecordingEval()
 
     def test_driver_scopes_transport_budgets_and_freezes_author_package_before_parallel_reuse(self):
         with tempfile.TemporaryDirectory() as folder:
-            trial = self.recording_trial(folder)
-            asyncio.run(load_hook(CASES / 'release-build/driver.py').run(trial))
-            self.assertEqual(trial.events[:2], ['author', 'freeze'])
-            self.assertEqual(set(trial.calls), {'author', 'representative', 'changed', 'sparse'})
-            self.assertEqual(trial.calls['author'], {'profile': 'authoring', 'timeout': 900})
-            self.assertEqual(trial.frozen_from,
+            ev = self.recording_eval(folder)
+            asyncio.run(load_hook(CASES / 'release-build/driver.py').run(ev))
+            self.assertEqual(ev.events[:2], ['author', 'freeze'])
+            self.assertEqual(set(ev.calls), {'author', 'representative', 'changed', 'sparse'})
+            self.assertEqual(ev.calls['author'], {'profile': 'authoring', 'timeout': 900})
+            self.assertEqual(ev.frozen_from,
                              Path(folder) / 'stages/author/workspace/.orchflows/libraries/personal')
-            self.assertEqual(trial.frozen_name, 'personal')
-            self.assertEqual(trial.peak, 3)
+            self.assertEqual(ev.frozen_name, 'personal')
+            self.assertEqual(ev.peak, 3)
             for name in ('representative', 'changed', 'sparse'):
-                call = trial.calls[name]
+                call = ev.calls[name]
                 self.assertEqual(call['profile'], 'local')
                 self.assertEqual(call['timeout'], 480)
                 self.assertEqual(call['entrypoint'], 'personal:release-brief')
@@ -306,11 +306,11 @@ class ReleaseAuthoringCasesTests(unittest.TestCase):
     def test_driver_does_not_freeze_or_reuse_incomplete_authoring(self):
         for status, success in (('timeout', False), ('completed', False), ('failed', True)):
             with self.subTest(status=status, success=success), tempfile.TemporaryDirectory() as folder:
-                trial = self.recording_trial(folder, status=status, success=success)
-                asyncio.run(load_hook(CASES / 'release-build/driver.py').run(trial))
-                self.assertEqual(trial.events, ['author'])
-                self.assertEqual(len(trial.gaps), 1)
-                self.assertIn('did not complete', trial.gaps[0])
+                ev = self.recording_eval(folder, status=status, success=success)
+                asyncio.run(load_hook(CASES / 'release-build/driver.py').run(ev))
+                self.assertEqual(ev.events, ['author'])
+                self.assertEqual(len(ev.gaps), 1)
+                self.assertIn('did not complete', ev.gaps[0])
 
 
 if __name__ == '__main__':

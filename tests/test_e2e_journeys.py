@@ -15,7 +15,7 @@ from judging import aggregate, audit_run
 from run import execute, run_case
 from scheduler import Scheduler
 from sealing import seal, verify
-from trial import Trial
+from eval_run import Eval
 
 
 class FakeHost:
@@ -83,10 +83,10 @@ async def run(t):
     await asyncio.gather(t.invoke('second'), t.invoke('third'))
 ''')
         scheduler = Scheduler(2, 15, self.root/'schedule.jsonl')
-        trial = Trial(self.case, self.root/'journey', FakeHost(), scheduler, self.sources)
+        ev = Eval(self.case, self.root/'journey', FakeHost(), scheduler, self.sources)
         (self.case.path/'request.md').write_text('source changed after freezing')
         (self.case.path/'driver.py').write_text('raise RuntimeError("live driver must not run")')
-        result = await trial.execute()
+        result = await ev.execute()
         self.assertTrue(result['completed'], result['gaps'])
         self.assertEqual([s['name'] for s in result['stages']][0], 'first')
         self.assertEqual({s['name'] for s in result['stages']}, {'first', 'second', 'third'})
@@ -102,8 +102,8 @@ async def run(t):
                 return [sys.executable, '-c', 'import os; from pathlib import Path; '
                         'Path("answer.txt").write_text(os.environ.get("ORCHFLOWS_TEST_HOST_SETTING", "missing"))']
 
-        trial = Trial(self.case, self.root/'environment', EnvironmentHost(), Scheduler(1, 15), self.sources)
-        workspace = await trial.invoke()
+        ev = Eval(self.case, self.root/'environment', EnvironmentHost(), Scheduler(1, 15), self.sources)
+        workspace = await ev.invoke()
         self.assertEqual((workspace/'answer.txt').read_text(), 'from-host')
 
     async def test_missing_output_vs_checker_bug(self):

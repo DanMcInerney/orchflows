@@ -1,6 +1,6 @@
 # Library context
 
-Require core `orchflows`, `shared` and native child delegation, and apply core `docs/architecture.md`. Core `docs/libraries.md` governs placement, and `docs/hosts.md` governs trials, isolation and model controls.
+Require core `orchflows`, `shared` and native child delegation, and apply core `docs/architecture.md`. Core `docs/libraries.md` governs placement, and `docs/hosts.md` governs evals, isolation and model controls.
 
 Select guidance:
 - `orchflows.maintenance`, which resolves to core `orchflows` and then this library's specialization, for the brief, the reviews, the findings, and changes to workflows, guidance and documentation.

@@ -11,7 +11,7 @@ Participants: Maya Chen (operations), Leon Patel (engineering), Priya Shah (supp
 
 ## Open questions
 
-- Priya asked whether the trial-account reminder should happen after five or seven days. No decision was made.
+- Priya asked whether the eval-account reminder should happen after five or seven days. No decision was made.
 - The team needs to confirm which checklist items are required for customers using SSO.
 
 ## Suggestions, not commitments

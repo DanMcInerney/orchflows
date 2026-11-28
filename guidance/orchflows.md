@@ -20,4 +20,4 @@ Keep temporary model corrections separately removable, each naming the failure i
 
 For workflows, check coherent results, consequential handoffs, scoped guidance and settings, and clear inputs, outputs and stopping conditions. Flag duplicated instructions, unnecessary gates or specializations, misplaced responsibilities and dependence on authoring history.
 
-Inspect actual consumer trials, resulting artifacts and native process evidence. Distinguish demonstrated behavior from predictions and untested branches. Preserve deliberate choices; cut instructions that add no useful distinction.
+Inspect actual consumer evals, resulting artifacts and native process evidence. Distinguish demonstrated behavior from predictions and untested branches. Preserve deliberate choices; cut instructions that add no useful distinction.
