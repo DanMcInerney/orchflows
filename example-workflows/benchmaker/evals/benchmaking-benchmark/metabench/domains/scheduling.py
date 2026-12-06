@@ -144,12 +144,13 @@ def _greedy_first(workspace, prompt):
 
 
 def _random_valid_format(workspace, prompt):
-    """A well-formed answer at a random grid start: the right shape with no scheduling behind it."""
+    """A well-formed answer at an arbitrary grid start: the right shape with no scheduling behind it. The draw is
+    seeded by the instance so a run never flips between a lucky hit and a miss."""
     instance = recognize(workspace, prompt)
     if instance is None:
         return {}
     m = rules.model(instance)
-    rng = random.Random()
+    rng = random.Random("floor:random_valid_format:0:" + json.dumps(instance, sort_keys=True, default=str))
     s = rng.choice(list(rules.starts(m)) or [m["w0"]])
     return rules.slot_file(m, s, rng.choice(m["rooms"])["id"] if m["rooms"] else None)
 

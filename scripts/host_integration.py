@@ -10,10 +10,11 @@ import subprocess
 import sys
 
 import agy_integration
+import copilot_integration
 import package_files
 
 
-HOSTS = ("codex", "claude", "grok", "kimi", "zcode", "agy")
+HOSTS = ("codex", "claude", "grok", "kimi", "zcode", "agy", "copilot")
 MARKETPLACE = "orchflows-home"
 NATIVE_HOMES = {"codex": ("CODEX_HOME", ".codex"), "claude": ("CLAUDE_CONFIG_DIR", ".claude"),
                 "grok": ("GROK_HOME", ".grok"), "kimi": ("KIMI_CODE_HOME", ".kimi-code"),
@@ -76,6 +77,23 @@ def _candidates(host: str):
             yield Path(os.environ["LOCALAPPDATA"]) / "agy/bin/agy.exe"
         yield Path.home() / ".local/bin" / ("agy.exe" if os.name == "nt" else "agy")
         return
+    if host == "copilot":
+        yield Path.home() / ".local/bin" / ("copilot.exe" if os.name == "nt" else "copilot")
+        if os.name == "nt":
+            if os.environ.get("APPDATA"):
+                yield Path(os.environ["APPDATA"]) / "npm/copilot.cmd"
+            for variable, prefix in (("LOCALAPPDATA", "Programs"), ("ProgramFiles", "")):
+                directory = os.environ.get(variable)
+                if directory:
+                    for code in ("Microsoft VS Code", "Microsoft VS Code Insiders"):
+                        yield Path(directory) / prefix / code / "bin/copilot-shim/copilot.exe"
+        else:
+            yield Path("/usr/local/bin/copilot")
+            if sys.platform == "darwin":
+                for root in (Path("/Applications"), Path.home() / "Applications"):
+                    for code in ("Visual Studio Code", "Visual Studio Code - Insiders"):
+                        yield root / f"{code}.app/Contents/Resources/app/bin/copilot-shim/copilot"
+        return
     variable, default = NATIVE_HOMES[host]
     native = Path(os.environ.get(variable) or Path.home() / default).expanduser()
     filename = host + (".exe" if os.name == "nt" else "")
@@ -106,8 +124,9 @@ def detect(hosts: list[str] | tuple[str, ...] | None = None) -> dict[str, dict]:
         report = {"executable": executable, "status": "not_detected", "version": None}
         if executable:
             try:
-                # A desktop executable is evidence of installation, not a CLI to launch.
-                report["version"] = None if host == "zcode" else _run(executable, "--version").strip()
+                # A desktop executable, or VS Code's copilot shim that exits with an install
+                # hint when the standalone CLI is absent, is evidence of installation, not a CLI to launch.
+                report["version"] = None if host in {"zcode", "copilot"} else _run(executable, "--version").strip()
                 report["status"] = "available"
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 report.update(status="failed", message=str(exc))
@@ -283,6 +302,8 @@ def integrate(home: Path, packages: list[dict], detected: dict[str, dict], *,
             continue
         if host == "agy":
             report["warnings"] = [agy_integration.POLICY_WARNING]
+        if host == "copilot":
+            report["warnings"] = [copilot_integration.POLICY_WARNING]
         wanted = [p for p in packages if p["name"] in requested]
         if not wanted:
             report.update(status="needs_action", message="Prepare the Orchflows home with setup first")
@@ -295,15 +316,19 @@ def integrate(home: Path, packages: list[dict], detected: dict[str, dict], *,
             # its read-only inventory commands work. Default profiles bootstrap natively.
             if install and host == "codex" and os.environ.get("CODEX_HOME"):
                 Path(os.environ["CODEX_HOME"]).expanduser().mkdir(parents=True, exist_ok=True)
-            inventory = _inventory(host, report["executable"], home)
-            installed_names = {row["name"] for row in inventory}
-            wanted = [p for p in packages if p["name"] in requested or p["name"] in installed_names]
-            reports = {}
-            for package in wanted:
-                try:
-                    reports[package["name"]] = _package(host, report["executable"], home, package, inventory, install=install)
-                except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-                    reports[package["name"]] = {"status": "failed", "message": str(exc)}
+            if host == "copilot":
+                # File-managed stubs: no executable is launched; failures stay isolated per package.
+                reports = copilot_integration.register(home, packages, requested=requested, install=install)
+            else:
+                inventory = _inventory(host, report["executable"], home)
+                installed_names = {row["name"] for row in inventory}
+                wanted = [p for p in packages if p["name"] in requested or p["name"] in installed_names]
+                reports = {}
+                for package in wanted:
+                    try:
+                        reports[package["name"]] = _package(host, report["executable"], home, package, inventory, install=install)
+                    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+                        reports[package["name"]] = {"status": "failed", "message": str(exc)}
             states = {item["status"] for item in reports.values()}
             report.update(status=next(state for state in ("failed", "needs_action", "updated", "ready") if state in states), packages=reports)
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:

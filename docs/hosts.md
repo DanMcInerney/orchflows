@@ -10,12 +10,13 @@ Host behavior varies by version. No check below establishes authenticated workfl
 | Kimi Code | Installed 0.29.0 predates documented plugin and model-pool support; native loading unverified | 2.0.2, 2026-09-21 |
 | Grok Build | 1.0.5 installation and discovery, 2026-09-16 | 2026-09-16 |
 | ZCode | Registration and agent behavior documentation-verified only | 3.14.1, 2026-09-21 |
+| GitHub Copilot | Personal-skills loading in VS Code agent mode, 2026-12-05; stub-based loading and CLI untested | 2026-12-05 |
 
 Facts marked documentation-verified were not observed on an installed CLI.
 
 ## Register and refresh
 
-[Setup](home.md#setup) detects executables, registers core and requested examples through Codex, Claude Code, Antigravity and Grok Build CLIs, and refreshes installed home libraries under the ownership checks below. Kimi Code and ZCode require reported in-app steps. `setup --host <name>` selects a host; `--host none` prepares only home. `doctor` checks without changing registrations.
+[Setup](home.md#setup) detects executables, registers core and requested examples through Codex, Claude Code, Antigravity and Grok Build CLIs, writes GitHub Copilot live-reference stubs, and refreshes installed home libraries under the ownership checks below. Kimi Code and ZCode require reported in-app steps. `setup --host <name>` selects a host; `--host none` prepares only home. `doctor` checks without changing registrations.
 
 Keep one enabled core installation. Setup preserves disabled, foreign and multiple installations and reports required action. Unsupported CLI versions or failed commands do not stop other hosts. Start a new session after installation. Reading an unregistered `SKILL.md` by absolute path does not register it.
 
@@ -47,6 +48,16 @@ CLI 1.0.14 installs into `~/.gemini/config/plugins/<name>/`, also documented for
 Setup records installations in home's `.local/agy-installs.json`. It refreshes only enabled copies owned by that home with cached contents matching the previous receipt. Disabled, changed or untracked copies remain untouched and require action. Setup refreshes owned copies through native uninstall/install, then verifies files. Never register by editing caches or import registry.
 
 Invoke through `/skills` and its displayed command. Antigravity documents no manual-only setting; setup warns. Documentation covers releases newer than tested 1.0.14, including Markdown custom agents added in 1.1.6. Check installed tools before relying on delegation controls below. [Skills](https://www.agy.dev/docs/skills/), [CLI changelog](https://www.agy.dev/changelog?tab=cli).
+
+### GitHub Copilot
+
+Use `setup --host copilot` or automatic detection. Copilot has no plugin CLI; it loads personal skills from `~/.copilot/skills/<skill-name>/SKILL.md` (also `~/.agents/skills`), following the open Agent Skills standard. Setup writes a **live-reference stub** there for each skill of each wanted package: frontmatter (`name`, `description`, and `disable-model-invocation` when present) copied from the source skill, an ownership marker naming this home and the absolute source `SKILL.md`, and a body directing the agent to read and follow that source, resolving its relative links from its own directory. Content is always read live from home, so skill bodies cannot drift; only stubs are generated artifacts. Documented `COPILOT_HOME` relocates `~/.copilot`, and setup honors it for the skills root. [Agent skills](https://docs.github.com/en/copilot/concepts/customizations/agent-skills), [CLI skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills), [configuration directory](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference).
+
+Detection treats an existing `copilot` executable as evidence of installation without launching it (no version): VS Code ships a shim that exits with an install hint when the standalone CLI is absent. Registration works without any executable check succeeding. Documentation lists skills for the Copilot app, CLI, IDE agent modes and cloud agents, with supported locations depending on the surface; check the surface's guide before relying on personal skills there.
+
+A skill directory is owned only when its `SKILL.md` carries this home's marker. Setup regenerates stale owned stubs and removes owned stubs whose source skill left its package; directories without the marker, marked for another home, or holding files added outside setup remain untouched and require action. Skill directory names are flat, so two selected packages supplying the same skill name require action, matching Kimi's flat-name note below. `doctor` compares existing stubs with regenerated content read-only; neither command verifies that Copilot loaded them — check `/skills list` in a session. After editing a skill body, no rerun is needed; after adding, removing or renaming skills or changing copied frontmatter, rerun setup, then start a new session or `/skills reload`.
+
+Personal-skills loading was verified locally in VS Code agent mode on 2026-12-05 (skills load; relative links resolve from the real `SKILL.md` location). Loading through stubs, the CLI and the app are untested. Copilot delegation, model/effort and isolation controls are not yet documented here.
 
 ### Kimi Code
 
@@ -84,6 +95,7 @@ Z.ai can supply Claude Code's model while retaining Claude's registration/invoca
 | Kimi Code | `$KIMI_CODE_HOME/config.toml`, default `~/.kimi-code/config.toml` | `[background] max_running_tasks`: running background Bash tasks and background Agent calls |
 | Grok Build | `$GROK_HOME/config.toml`, default `~/.grok/config.toml` | `[subagents] max_concurrent`: admitted subagents in a session |
 | Antigravity | No verified writable setting | Reported as unsupported for tuning; registration still proceeds |
+| GitHub Copilot | No verified writable setting | Reported as unsupported for tuning; registration still proceeds |
 
 Codex documentation names `max_concurrent_threads_per_session`; setup uses supported alias `max_threads`. Configuration takes effect in new sessions; higher-precedence settings can override user files. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents#global-settings), [Claude concurrency](https://code.claude.com/docs/en/env-vars).
 
@@ -107,6 +119,7 @@ Apply [invocation policy](architecture.md#invocation) per skill, not library man
 | Kimi Code | `disable-model-invocation: true` in `SKILL.md` frontmatter | `/skill:<skill>` |
 | Grok Build | `disable-model-invocation: true` in `SKILL.md` frontmatter | `/<skill>` or the displayed qualified command |
 | ZCode | Unsupported: enabled skill metadata remains model-visible | `$<skill>` or the slash picker |
+| GitHub Copilot | None documented for `SKILL.md`: stubs copy the field; skills remain model-visible | `/<skill>` in the prompt, or `/skills` commands |
 
 Keep skills enabled and user-invocable; include Codex `interface.display_name` and `interface.short_description`. Change both invocation settings to allow automatic selection, then refresh the installed plugin.
 
@@ -114,7 +127,9 @@ ZCode ignores unsupported frontmatter and cannot disable automatic skill selecti
 
 Antigravity documents automatic discovery, not `disable-model-invocation` support. Keep the field for other hosts and report missing enforcement. `disable-slash-command` hides explicit invocation but permits model invocation, so cannot enforce this contract. [Skills](https://www.agy.dev/docs/skills/), [CLI changelog](https://www.agy.dev/changelog?tab=cli).
 
-These settings also govern loading by name: Claude and Kimi hide manual-only skills from the model and refuse its calls (Claude also blocks subagent preloading); Codex omits them from the model's skill list. ZCode and Antigravity cannot hide skills, so dependencies load there regardless. Codex and Claude Code expose plugin skills as `<library>:<skill>`. Grok uses bare skill names, qualified only when names collide; Kimi, ZCode and Antigravity use bare skill names. Load a named dependency by the name its host exposes. Composition applies loaded workflow files in the coordinator; same-package steps follow relative links, and supplied paths may be read directly where permitted. A refused or missing named dependency is a packaging defect: never bypass the rejection; report it as a capability gap. [Codex policy](https://learn.chatgpt.com/docs/build-skills#optional-metadata), [Claude control](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill), [Kimi skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html).
+GitHub Copilot documents only `name`, `description`, `license` and `allowed-tools` for `SKILL.md`, and `disableModelInvocation` only for SDK skill providers. Stubs copy the field for other hosts; setup warns, and the documented `/skills` control turns a skill off entirely rather than restricting who invokes it. Report missing enforcement. [CLI skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills), [SDK skills](https://docs.github.com/en/copilot/how-tos/copilot-sdk/features/skills).
+
+These settings also govern loading by name: Claude and Kimi hide manual-only skills from the model and refuse its calls (Claude also blocks subagent preloading); Codex omits them from the model's skill list. ZCode, Antigravity and GitHub Copilot cannot hide skills, so dependencies load there regardless. Codex and Claude Code expose plugin skills as `<library>:<skill>`. Grok uses bare skill names, qualified only when names collide; Kimi, ZCode, Antigravity and GitHub Copilot use bare skill names. Load a named dependency by the name its host exposes. Composition applies loaded workflow files in the coordinator; same-package steps follow relative links, and supplied paths may be read directly where permitted. A refused or missing named dependency is a packaging defect: never bypass the rejection; report it as a capability gap. [Codex policy](https://learn.chatgpt.com/docs/build-skills#optional-metadata), [Claude control](https://code.claude.com/docs/en/skills#control-who-invokes-a-skill), [Kimi skills](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html).
 
 ## Loading
 

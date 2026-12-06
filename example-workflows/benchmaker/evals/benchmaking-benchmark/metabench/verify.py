@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import shutil
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import crosscheck as crosscheck_mod
@@ -147,14 +148,16 @@ def verify(meta_task: str, package: Path, root: Path, *, pool_id: str | None = N
     results = execute.run_all(run, pool_dir, order, members, jobs=jobs, cap=seconds)
     tasks = delivered.tasks(run.intake)
     instances, staged = recognize_all(domain, tasks, run.root / "stage")
-    checked, findings = check_captures(run, domain, meta, order, results, tasks, instances)
-    interrupted = sorted(n for n, r in results.items() if r["exec"].get("interrupted"))
-    cross = crosscheck_mod.crosscheck(run, {n: r for n, r in results.items() if n not in interrupted}, tasks,
-                                      grade_cap=seconds, jobs=jobs, checked=checked)
+    with ThreadPoolExecutor(max_workers=1) as aside:
+        labeling = aside.submit(labeled_check, run, domain, instances, staged, seconds)
+        checked, findings = check_captures(run, domain, meta, order, results, tasks, instances)
+        interrupted = sorted(n for n, r in results.items() if r["exec"].get("interrupted"))
+        cross = crosscheck_mod.crosscheck(run, {n: r for n, r in results.items() if n not in interrupted}, tasks,
+                                          grade_cap=seconds, jobs=jobs, checked=checked)
+        m6 = labeling.result()
     summaries = cross.pop("summaries")
     ran = set(members) - set(interrupted)
     order_run = prune(order, ran, killability(order, checked))
-    m6 = labeled_check(run, domain, instances, staged, seconds)
     member_runs = {name: {**result["run"], "delivered_summary": result["run"]["summary"], "summary": summaries.get(name)}
                    for name, result in results.items() if name not in interrupted}
     execs = {"preflight": {"exit_code": preflight["exit_code"]},

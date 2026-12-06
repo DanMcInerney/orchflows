@@ -1,6 +1,0 @@
-interface:
-  display_name: "Playtest 3D Browser Game"
-  short_description: "Independently playtest an exact Three.js build"
-
-policy:
-  allow_implicit_invocation: false
