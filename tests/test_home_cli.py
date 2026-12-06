@@ -80,6 +80,103 @@ class InstalledCliTests(unittest.TestCase):
             script = core / "scripts/orchflows.py"
             self.assertEqual((core / "scripts/native_logs.py").read_bytes(), (ROOT / "scripts/native_logs.py").read_bytes())
             self.assertEqual((core / ".kimi-plugin/plugin.json").read_bytes(), (ROOT / ".kimi-plugin/plugin.json").read_bytes())
+            guidance = cli(python, script, "resolve-guidance", "--domain", "orchflows", "--domain", "code")
+            self.assertEqual(guidance["domains"], ["orchflows", "code"])
+            self.assertEqual(guidance["libraries"], [])
+            self.assertEqual([item["domain"] for item in guidance["guidance"]],
+                             ["orchflows", "code"])
+            self.assertEqual(guidance["missing"], [])
+            for item in guidance["guidance"]:
+                self.assertEqual(len(item["sha256"]), 64)
+                self.assertTrue(Path(item["path"]).is_file())
+            invalid_guidance = cli(python, script, "resolve-guidance", "--domain", "../code", expected=2)
+            self.assertIn("Invalid guidance domain name", invalid_guidance["error"])
+            selected_guidance = cli(python, script, "resolve-guidance",
+                                    "--domain", "research.search-site",
+                                    "--library", "social-search")
+            self.assertEqual(selected_guidance["libraries"], ["social-search"])
+            self.assertEqual([item["domain"] for item in selected_guidance["guidance"]],
+                             ["research", "research.search-site"])
+            self.assertEqual([item["library"] for item in selected_guidance["guidance"]],
+                             ["orchflows", "social-search"])
+            self.assertEqual(selected_guidance["missing"], [])
+            repeated_guidance = cli(python, script, "resolve-guidance",
+                                    "--domain", "code",
+                                    "--domain", "code")
+            self.assertEqual([item["domain"] for item in repeated_guidance["guidance"]], ["code"])
+
+            result_bundle = outside / "result-bundle.json"
+            result_bundle.write_text(json.dumps({
+                "result": "Added deterministic handoffs.",
+                "artifacts": ["diff://scripts/orchflows.py"],
+                "changed_paths": ["scripts/orchflows.py"],
+                "state": {"sha256": "0" * 64},
+                "checks": [{
+                    "name": "focused-tests",
+                    "outcome": "pass",
+                    "evidence": "7 tests passed",
+                }],
+                "gaps": [],
+                "follow_up": [],
+            }), encoding="utf-8")
+            validated = cli(python, script, "validate-bundle", "--kind", "result", str(result_bundle))
+            self.assertTrue(validated["valid"])
+            self.assertEqual(validated["kind"], "result_bundle")
+            incomplete = outside / "incomplete-bundle.json"
+            incomplete.write_text(json.dumps({"result": "Missing fields"}), encoding="utf-8")
+            rejected = cli(python, script, "validate-bundle", "--kind", "result", str(incomplete), expected=2)
+            self.assertIn("Missing result bundle fields", rejected["error"])
+
+            review_envelope = outside / "review-envelope.json"
+            review_envelope.write_text(json.dumps({
+                "intended_result": "Review the handoff implementation.",
+                "acceptance_criteria": ["Keep binding context explicit."],
+                "candidate": {"state": "sha256:test"},
+                "sources": ["diff://handoffs"],
+                "evidence": [{"check": "focused-tests", "outcome": "pass"}],
+                "guidance": [{"path": "guidance/ orchflows.md".replace(" ", "")}],
+                "bounds": {"repair_passes": 0},
+                "allowed_effects": ["report-findings"],
+            }), encoding="utf-8")
+            reviewed = cli(python, script, "validate-bundle", "--kind", "review", str(review_envelope))
+            self.assertTrue(reviewed["valid"])
+            self.assertEqual(reviewed["kind"], "review_envelope")
+
+            baseline_result = outside / "baseline-result.json"
+            baseline_result.write_text(json.dumps({
+                "result": "Added deterministic handoffs with a detailed implementation summary and extensive narrative context.",
+                "artifacts": ["diff://scripts/orchflows.py"],
+                "changed_paths": ["scripts/orchflows.py"],
+                "state": {"sha256": "0" * 64},
+                "checks": [{"name": "focused-tests", "outcome": "pass", "evidence": "7 tests passed"}],
+                "gaps": [],
+                "follow_up": [],
+            }), encoding="utf-8")
+            optimized_result = outside / "optimized-result.json"
+            optimized_result.write_text(json.dumps({
+                "result": "Handoffs implemented.",
+                "artifacts": ["diff://scripts/orchflows.py"],
+                "changed_paths": ["scripts/orchflows.py"],
+                "state": {"sha256": "0" * 64},
+                "checks": [{"name": "focused-tests", "outcome": "pass", "evidence": "7 tests passed"}],
+                "gaps": [],
+                "follow_up": [],
+            }), encoding="utf-8")
+            compared = cli(python, script, "compare-handoff", "--kind", "result",
+                           "--baseline", str(baseline_result), "--optimized", str(optimized_result))
+            self.assertTrue(compared["quality_preserved"])
+            self.assertEqual(compared["promotion"], "promote")
+            self.assertGreater(compared["reduction"]["utf8_bytes"], 0)
+            self.assertGreater(compared["reduction"]["approx_tokens"], 0)
+
+            degraded_result = outside / "degraded-result.json"
+            degraded = json.loads(optimized_result.read_text(encoding="utf-8"))
+            degraded["gaps"] = ["Evidence omitted."]
+            degraded_result.write_text(json.dumps(degraded), encoding="utf-8")
+            blocked = cli(python, script, "compare-handoff", "--kind", "result",
+                          "--baseline", str(baseline_result), "--optimized", str(degraded_result))
+            self.assertFalse(blocked["quality_preserved"])
+            self.assertEqual(blocked["promotion"], "block")
             self.assertFalse((core / "example-workflows").exists())
             self.assertEqual(cli(python, script, "setup")["core"]["status"], "reused")
 

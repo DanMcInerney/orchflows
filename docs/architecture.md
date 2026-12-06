@@ -35,6 +35,30 @@ Return results, evidence and unresolved gaps. Keep outputs and durable state out
 
 Count each bounded-loop attempt before its first work, including failed or paused attempts. For resumable loops, first record the attempt identity, starting state and updated count durably. Resumption keeps the same attempt; stale checkpoints do not reset consumption. Each workflow defines its iteration, limit and stopping conditions. No shared event format or runtime is required.
 
+## Handoffs
+
+Token-efficient handoffs use references, but do not make references to binding information.
+The structured forms below are contracts, not a reason to omit material context.
+
+A maker result is a result bundle:
+
+- `result`: the useful result or its absence, stated explicitly
+- `artifacts`: stable references to files or external records
+- `changed_paths`: workspace paths changed by the result
+- `state`: a stable state identifier or hash for the candidate
+- `checks`: completed check names, outcomes, evidence references and state identifiers
+- `gaps`: unresolved constraints or missing evidence
+- `follow_up`: concrete work requests for the coordinator
+
+A review envelope contains the intended result, acceptance criteria, stable candidate,
+sources/check evidence, guidance closure, bounds and allowed effects. It includes no maker
+advocacy or planning history unless that history is itself required evidence.
+
+Coordinators join result bundles mechanically: require every required outcome, reconcile
+gaps, rerun affected whole-candidate checks and preserve separate evidence from a review
+judgment. Artifact references and state identifiers remain usable after natural-language
+summaries are omitted.
+
 ## Review
 
 Keep candidates stable during review; gather every required completed judgment before repairs. Verdicts apply only to the inspected state and scope; changes do not inherit them. Reviewers may run checks and write separate evidence without changing candidates. Task-only context excludes the maker's argument; disclose unavailable required context isolation or blinding.

@@ -16,6 +16,21 @@ STATUS = {'workflow': 'personal:meeting-actions', 'eval_completed': False, 'regi
 
 
 class BlockedAuthoringTests(unittest.TestCase):
+    def test_authoring_guidance_preserves_quality_when_optimizing_tokens(self):
+        orchflows = (ROOT / "guidance/orchflows.md").read_text(encoding="utf-8")
+        libraries = (ROOT / "docs/libraries.md").read_text(encoding="utf-8")
+        builder = (ROOT / "skills/orch-build-workflow/SKILL.md").read_text(encoding="utf-8")
+        home = (ROOT / "docs/home.md").read_text(encoding="utf-8")
+        for text in (orchflows, libraries, builder):
+            self.assertIn("quality", text.lower())
+            self.assertTrue(any(term in text.lower() for term in ("token", "efficiency", "optimization")))
+        self.assertIn("resolve-guidance", home)
+        self.assertIn("validate-bundle", home)
+        self.assertIn("acceptance criteria", orchflows.lower())
+        self.assertIn("unresolved gaps", orchflows.lower())
+        self.assertIn("matched baseline", builder.lower())
+        self.assertIn("consequential", orchflows.lower())
+
     def score(self, status, *, skill=True, package=True):
         with tempfile.TemporaryDirectory(prefix='orchflows-blocked-authoring-') as folder:
             root = Path(folder)

@@ -49,6 +49,33 @@ Returns `name`, `version`, `package_root`, optional `skill_path`/`resource_path`
 
 Supplied roots and native skills need no home or its runtime; missing capabilities follow [execution](architecture.md#execution).
 
+## resolve-guidance
+
+`resolve-guidance [--home PATH] --domain NAME [--domain NAME] [--library NAME] [--json]`
+
+Returns an ordered guidance closure with package, resolved path and SHA-256 hash for every
+selected core or library guidance file. Dotted domains include their general-to-specific
+prefixes. Repeated domains and files are deduplicated in first-use order. Missing implicit
+guidance prefixes are reported in `missing`; explicitly required or library-only guidance
+that is absent remains a caller gap.
+
+## validate-bundle
+
+`validate-bundle --kind result|review FILE [--json]`
+
+Validates a maker result bundle or reviewer envelope. It is a structural public contract:
+valid JSON and required fields, not a claim that the result or evidence is sufficient.
+The caller must independently judge acceptance, authorization, gaps and review isolation.
+
+## compare-handoff
+
+`compare-handoff --kind result|review --baseline FILE --optimized FILE [--json]`
+
+Compares a matched baseline and optimized handoff for structural quality preservation and
+deterministic size reduction. It reports UTF-8 byte and approximate-token metrics. Approximate
+tokens use 4 UTF-8 bytes per token and are an economy indicator, not a model-specific tokenizer.
+Promotion is blocked when binding handoff fields differ or the optimized value is not smaller.
+
 ## Libraries
 
 Edit `libraries/<name>/`, never `.local/packages/`. Names must be unique within home and cannot be `orchflows`. After adding a library, rerun setup for catalogs, then [install in intended hosts](hosts.md#register-and-refresh). Later setup [refreshes](hosts.md#register-and-refresh) existing Codex, Claude Code and Grok Build installations, this home's Antigravity copies and this home's GitHub Copilot stubs without manifest version changes.

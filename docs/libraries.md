@@ -63,3 +63,6 @@ For executable E2E cases, `case.json` declares packages, entrypoint and bounds; 
 
 - Skills name scripts, inputs and results; scripts own their internals.
 - Establish behavior with a real bounded [eval](hosts.md#workflow-evals). Frontmatter proves no behavior; unexercised failure paths remain untested.
+- Optimize repeated mechanics, not semantics. Resolve guidance once and pass a stable ordered closure to dependent assignments. Use artifact and result references rather than copying logs or diffs through every handoff.
+- Keep acceptance criteria, authorization, allowed effects, stopping conditions, review scope, evidence and unresolved gaps explicit. Compact prompts may not hide consequential requirements.
+- Add quality-preserving eval coverage for token optimizations. Compare matched old/new cases for behavior, evidence coverage, deterministic routing, isolation and repair bounds, plus token and wall-time usage. Promote only with no consequential quality regression.

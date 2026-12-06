@@ -21,3 +21,45 @@ Keep temporary model corrections separately removable, each naming the failure i
 For workflows, check coherent results, consequential handoffs, scoped guidance and settings, and clear inputs, outputs and stopping conditions. Flag duplicated instructions, unnecessary gates or specializations, misplaced responsibilities and dependence on authoring history.
 
 Inspect actual consumer evals, resulting artifacts and native process evidence. Distinguish demonstrated behavior from predictions and untested branches. Preserve deliberate choices; cut instructions that add no useful distinction.
+
+## Token-efficient composition
+
+Optimize repeated mechanics, not semantics. Keep acceptance criteria, authorization, allowed effects, stopping conditions, review scope and unresolved gaps explicit. Prefer references and resolved artifacts for duplicated evidence; never replace a binding constraint with a summary.
+
+Resolve guidance once per composed task into an ordered closure. Use the smallest applicable closure; pass it to makers and reviewers instead of re-resolving or restating it. Reuse artifact and result references for logs, diffs and completed checks. Join independent results through their declared fields and state, not by inventing a second handoff narrative.
+
+Use structured result bundles for meaningful handoffs:
+
+- result and useful artifacts
+- changed paths and stable state identifiers
+- completed checks and their evidence references
+- unresolved gaps and further-work requests
+- review scope and required criteria
+
+Do not expose a routing runtime or add hidden retries, compatibility aliases or automatic migrations. Deterministic mechanics need public inputs and stopping conditions. Preserve native role isolation: a reviewer receives task-only context and must not inherit the maker's advocacy or planning history.
+
+For review and join operations, provide stable candidates and exact requirements. Keep working evidence separate from evaluator material. A compact format passes only if every consequential criterion and evidence path remains available.
+
+## Quality-preserving efficiency gate
+
+Before accepting a workflow or primitive optimization, establish a matched baseline and run representative evals through the public interfaces.
+
+Compare:
+
+- passing and failing behavior
+- required evidence and acceptance coverage
+- routing and guidance closure
+- isolation and repair bounds
+- repeated-run determinism
+- wall time and token usage
+- consequential misses and unresolved gaps
+
+Do not accept an optimization for a quality-neutral case count alone. It fails promotion if it omits a binding criterion, weakens authorization, hides evidence, adds hidden work, changes review authority or creates a consequential missed requirement.
+
+Use matched handoff comparisons for measurable evidence:
+
+- keep result state, artifacts, changed paths, checks and gaps structurally matched
+- keep review acceptance criteria, candidate, evidence, guidance, bounds and allowed effects matched
+- report deterministic UTF-8 byte and approximate-token reduction separately from model-specific tokenizer counts
+- block promotion when any binding field changes or no reduction is demonstrated
+- do not treat a shorter summary as proof of semantic equivalence; pair structural checks with representative behavior evals

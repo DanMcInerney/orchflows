@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
@@ -366,6 +367,190 @@ def resolve(home: Path, library: str, skill: str | None = None, resource: str | 
     return result
 
 
+def resolve_guidance(home: Path, domains: list[str], libraries: list[str] | None = None) -> dict:
+    """Resolve a deterministic guidance closure for a task or workflow authoring run."""
+    home = home.resolve()
+
+    entries, issues = _libraries(home)
+    by_name = {entry["name"]: entry for entry in entries}
+    library_roots: list[tuple[str, Path]] = []
+    for name in libraries or []:
+        _name(name)
+        if name not in by_name:
+            detail = "; ".join(issues)
+            raise ValueError(f"Library {name} is not installed" + (f": {detail}" if detail else ""))
+        library_roots.append((name, Path(by_name[name]["package_root"])))
+
+    core = home / ".local/packages" / CORE_NAME
+    if not (core / "guidance").is_dir():
+        raise ValueError(f"Core guidance is not installed: {core}")
+    packages = [(CORE_NAME, core), *library_roots]
+
+    resolved: list[dict] = []
+    seen: set[Path] = set()
+    missing: list[str] = []
+    for domain in domains:
+        parts = domain.split(".")
+        if not parts or any(not NAME.fullmatch(part) for part in parts):
+            raise ValueError(f"Invalid guidance domain name: {domain!r}")
+        prefixes = [".".join(parts[:end]) for end in range(1, len(parts) + 1)]
+        for prefix in prefixes:
+            found_for_prefix = False
+            for library, root in packages:
+                path = root / "guidance" / f"{prefix}.md"
+                if not path.is_file():
+                    continue
+                found_for_prefix = True
+                path = path.resolve()
+                if path in seen:
+                    continue
+                content = path.read_text(encoding="utf-8")
+                resolved.append({
+                    "domain": prefix,
+                    "library": library,
+                    "path": str(path),
+                    "sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                })
+                seen.add(path)
+            if not found_for_prefix:
+                missing.append(prefix)
+
+    return {
+        "domains": list(domains),
+        "libraries": [name for name, _ in library_roots],
+        "guidance": resolved,
+        "missing": list(dict.fromkeys(missing)),
+    }
+
+
+def _nonempty_string(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate_result_bundle(bundle: object) -> dict:
+    """Validate a maker handoff without replacing missing evidence with inference."""
+    if not isinstance(bundle, dict):
+        raise ValueError("Result bundle must be a JSON object")
+    required = ("result", "artifacts", "changed_paths", "state", "checks", "gaps", "follow_up")
+    missing = [key for key in required if key not in bundle]
+    if missing:
+        raise ValueError("Missing result bundle fields: " + ", ".join(missing))
+    if not _nonempty_string(bundle["result"]):
+        raise ValueError("Result bundle result must be a non-empty string")
+    for key in ("artifacts", "changed_paths", "checks", "gaps", "follow_up"):
+        if not isinstance(bundle[key], list):
+            raise ValueError(f"Result bundle {key} must be a JSON array")
+    for key in ("artifacts", "changed_paths", "gaps", "follow_up"):
+        if any(not _nonempty_string(value) for value in bundle[key]):
+            raise ValueError(f"Result bundle {key} entries must be non-empty strings")
+    state = bundle["state"]
+    if not (_nonempty_string(state) or isinstance(state, dict)
+            and any(_nonempty_string(state.get(key)) for key in ("id", "sha256"))):
+        raise ValueError("Result bundle state must be a non-empty string or object with id or sha256")
+    for check in bundle["checks"]:
+        if not isinstance(check, dict):
+            raise ValueError("Result bundle checks entries must be JSON objects")
+        if not all(_nonempty_string(check.get(key)) for key in ("name", "evidence")):
+            raise ValueError("Result bundle checks require name and evidence")
+        if check.get("outcome") not in {"pass", "fail", "skip"}:
+            raise ValueError("Result bundle check outcome must be pass, fail or skip")
+    return {"valid": True, "kind": "result_bundle", "fields": required}
+
+
+def validate_review_envelope(envelope: object) -> dict:
+    """Validate the compact task-only context required for independent review."""
+    if not isinstance(envelope, dict):
+        raise ValueError("Review envelope must be a JSON object")
+    required = ("intended_result", "acceptance_criteria", "candidate", "sources",
+                "evidence", "guidance", "bounds", "allowed_effects")
+    missing = [key for key in required if key not in envelope]
+    if missing:
+        raise ValueError("Missing review envelope fields: " + ", ".join(missing))
+    if not _nonempty_string(envelope["intended_result"]):
+        raise ValueError("Review envelope intended_result must be a non-empty string")
+    for key in ("acceptance_criteria", "sources", "evidence", "guidance", "allowed_effects"):
+        if not isinstance(envelope[key], list):
+            raise ValueError(f"Review envelope {key} must be a JSON array")
+    if any(not _nonempty_string(value) for value in envelope["acceptance_criteria"]):
+        raise ValueError("Review envelope acceptance_criteria entries must be non-empty strings")
+    for key in ("sources", "evidence", "guidance", "allowed_effects"):
+        if any(not (_nonempty_string(value) or isinstance(value, dict)) for value in envelope[key]):
+            raise ValueError(f"Review envelope {key} entries must be references or objects")
+    candidate = envelope["candidate"]
+    if not (_nonempty_string(candidate) or isinstance(candidate, dict)):
+        raise ValueError("Review envelope candidate must be a stable reference or object")
+    if not isinstance(envelope["bounds"], dict):
+        raise ValueError("Review envelope bounds must be a JSON object")
+    return {"valid": True, "kind": "review_envelope", "fields": required}
+
+
+def _handoff_metrics(value: object) -> dict:
+    serialized = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    byte_count = len(serialized.encode("utf-8"))
+    # Deterministic, dependency-free approximation: 4 UTF-8 bytes per token.
+    # This is an economy indicator, not a model-specific tokenizer count.
+    return {
+        "utf8_bytes": byte_count,
+        "approx_tokens": (byte_count + 3) // 4,
+        "json_chars": len(serialized),
+    }
+
+
+def compare_handoff(kind: str, baseline: object, optimized: object) -> dict:
+    """Compare matched handoffs and block promotion on structural quality loss."""
+    if kind == "result":
+        validate_result_bundle(baseline)
+        validate_result_bundle(optimized)
+        baseline_state = baseline["state"]
+        optimized_state = optimized["state"]
+        quality_equal = (
+            baseline_state == optimized_state
+            and baseline["artifacts"] == optimized["artifacts"]
+            and baseline["changed_paths"] == optimized["changed_paths"]
+            and baseline["checks"] == optimized["checks"]
+            and baseline["gaps"] == optimized["gaps"]
+            and baseline["follow_up"] == optimized["follow_up"]
+        )
+    elif kind == "review":
+        validate_review_envelope(baseline)
+        validate_review_envelope(optimized)
+        quality_equal = all(
+            baseline[key] == optimized[key]
+            for key in (
+                "intended_result",
+                "acceptance_criteria",
+                "candidate",
+                "sources",
+                "evidence",
+                "guidance",
+                "bounds",
+                "allowed_effects",
+            )
+        )
+    else:
+        raise ValueError("Handoff kind must be result or review")
+
+    baseline_metrics = _handoff_metrics(baseline)
+    optimized_metrics = _handoff_metrics(optimized)
+    byte_reduction = baseline_metrics["utf8_bytes"] - optimized_metrics["utf8_bytes"]
+    byte_reduction_pct = (
+        (byte_reduction * 100.0 / baseline_metrics["utf8_bytes"])
+        if baseline_metrics["utf8_bytes"] else 0.0
+    )
+    return {
+        "kind": kind,
+        "quality_preserved": quality_equal,
+        "promotion": "promote" if quality_equal and byte_reduction > 0 else "block",
+        "baseline": baseline_metrics,
+        "optimized": optimized_metrics,
+        "reduction": {
+            "utf8_bytes": byte_reduction,
+            "percent": round(byte_reduction_pct, 2),
+            "approx_tokens": baseline_metrics["approx_tokens"] - optimized_metrics["approx_tokens"],
+        },
+    }
+
+
 def doctor(home: Path, hosts: list[str] | tuple[str, ...] | None = None) -> dict:
     home = home.resolve()
     host_integration.select_hosts(hosts)
@@ -455,6 +640,29 @@ def main(argv: list[str] | None = None) -> int:
     request = resolve_parser.add_mutually_exclusive_group()
     request.add_argument("--skill")
     request.add_argument("--resource")
+    guidance_parser = commands.add_parser("resolve-guidance",
+                                          help="Resolve a deterministic ordered guidance manifest")
+    guidance_parser.add_argument("--home", help=home_help)
+    guidance_parser.add_argument("--domain", action="append", required=True,
+                                 help="Guidance domain; repeat to compose independent domains")
+    guidance_parser.add_argument("--library", action="append",
+                                 help="Selected library; repeat in precedence order")
+    guidance_parser.add_argument("--json", action="store_true",
+                                 help="Print JSON even in a terminal (always JSON when piped)")
+    bundle_parser = commands.add_parser("validate-bundle",
+                                        help="Validate a result bundle or review envelope")
+    bundle_parser.add_argument("--kind", choices=("result", "review"), required=True,
+                               help="Structured handoff kind")
+    bundle_parser.add_argument("file", help="JSON file containing the handoff")
+    bundle_parser.add_argument("--json", action="store_true",
+                               help="Print JSON even in a terminal (always JSON when piped)")
+    compare_parser = commands.add_parser("compare-handoff",
+                                         help="Compare matched baseline and optimized handoffs")
+    compare_parser.add_argument("--kind", choices=("result", "review"), required=True)
+    compare_parser.add_argument("--baseline", required=True, help="Baseline JSON file")
+    compare_parser.add_argument("--optimized", required=True, help="Optimized JSON file")
+    compare_parser.add_argument("--json", action="store_true",
+                                help="Print JSON even in a terminal (always JSON when piped)")
     native_logs.add_parser(commands)
     args = parser.parse_args(argv)
     try:
@@ -465,6 +673,15 @@ def main(argv: list[str] | None = None) -> int:
             result = doctor(home_path(args.home), hosts=args.host)
         elif args.command == "resolve":
             result = resolve(home_path(args.home), args.library, args.skill, args.resource)
+        elif args.command == "resolve-guidance":
+            result = resolve_guidance(home_path(args.home), args.domain, args.library)
+        elif args.command == "validate-bundle":
+            value = json.loads(Path(args.file).read_text(encoding="utf-8"))
+            result = validate_result_bundle(value) if args.kind == "result" else validate_review_envelope(value)
+        elif args.command == "compare-handoff":
+            baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+            optimized = json.loads(Path(args.optimized).read_text(encoding="utf-8"))
+            result = compare_handoff(args.kind, baseline, optimized)
         else:
             result = native_logs.run(args)
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
