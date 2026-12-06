@@ -46,6 +46,7 @@ class HomeSetupTests(unittest.TestCase):
                                                          "CLAUDE_CONFIG_DIR": str(self.root / "claude"),
                                                          "HOME": str(self.root / "userhome"),
                                                          "USERPROFILE": str(self.root / "userhome"),
+                                                         "GIT_CONFIG_COUNT": "0",
                                                          "KIMI_CODE_HOME": str(self.root / "kimi"),
                                                          "GROK_HOME": str(self.root / "grok"),
                                                          "ZCODE_MAX_TOOL_CONCURRENCY": "",

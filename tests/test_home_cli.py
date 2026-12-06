@@ -57,6 +57,7 @@ class InstalledCliTests(unittest.TestCase):
             project = outside / "unrelated-project"
             project.mkdir()
             environment = dict(os.environ, ORCHFLOWS_HOME=str(home), PYTHONDONTWRITEBYTECODE="1",
+                               GIT_CONFIG_COUNT="0",
                                CODEX_HOME=str(outside / "codex"), CLAUDE_CONFIG_DIR=str(outside / "claude"),
                                HOME=str(outside / "userhome"), USERPROFILE=str(outside / "userhome"))
 

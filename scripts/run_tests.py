@@ -7,7 +7,8 @@ overlap instead of queueing. Workers are a persistent `multiprocessing` pool: pr
 is the suite's scarcest resource, so units reuse workers rather than paying for a fresh interpreter each.
 Units that launch many subprocesses or assert real-time behaviour (caps, overlap, preflight selfchecks)
 are admitted a few at a time, because saturating the machine's process-creation queue makes those
-assertions fail; in-process units fill the remaining workers freely. Totals are checked against the
+assertions fail; in-process units fill the remaining workers freely. On Windows the defaults cap the pool at
+four workers and serialize subprocess-heavy units. Totals are checked against the
 serial loader's count, so a unit that silently loads nothing fails the run.
 """
 from __future__ import annotations
@@ -170,11 +171,15 @@ def serial_count() -> int:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 4),
-                        help="worker processes (default: CPU count, at most 12)")
-    parser.add_argument("--spawny", type=int, default=4,
-                        help="how many subprocess-heavy or timing-sensitive units may run at once (default 4)")
+    windows = os.name == "nt"
+    parser.add_argument("--jobs", type=int, default=min(4 if windows else 12, os.cpu_count() or 4),
+                        help="worker processes (default: %(default)s)")
+    parser.add_argument("--spawny", type=int, default=1 if windows else 4,
+                        help="subprocess-heavy or timing-sensitive units at once (default: %(default)s)")
     arguments = parser.parse_args(argv)
+    if arguments.jobs < 1 or arguments.spawny < 1:
+        parser.error("--jobs and --spawny must both be at least 1")
+    margin_limit = min(MARGIN_JOBS, arguments.spawny)
     began = time.perf_counter()
     work = units()
     expected = serial_count()
@@ -190,7 +195,7 @@ def main(argv=None) -> int:
             results += [task.get() for _, task in done]
             margin_running = sum(1 for unit, _ in running if _is_margin(unit))
             spawny_running = sum(1 for unit, _ in running if _is_spawny(unit) and not _is_margin(unit))
-            while margin and margin_running < MARGIN_JOBS and len(running) < arguments.jobs:
+            while margin and margin_running < margin_limit and len(running) < arguments.jobs:
                 unit = margin.pop(0)
                 running.append((unit, pool.apply_async(run_unit, (unit,))))
                 margin_running += 1

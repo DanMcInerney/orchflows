@@ -120,7 +120,8 @@ class VerifyEndToEndTests(unittest.TestCase):
         cls.store = store.Store(cls.root / "store")
         cls.pool_id, cls.pool_dir = pool.generate("toy-sum", cls.store, include_llm=True)
         cls.order = pool.read_order(cls.store, "toy-sum", cls.pool_id)
-        cls.report = verify.verify("toy-sum", cls.package, cls.store.root, pool_id=cls.pool_id, jobs=8, out_root=cls.root / "out",
+        # Each member also launches multiple attempt processes within the package.
+        cls.report = verify.verify("toy-sum", cls.package, cls.store.root, pool_id=cls.pool_id, jobs=2, out_root=cls.root / "out",
                                    run_id="r-test")
         cls.run_dir = cls.store.run("r-test")
         cls.ledger = cls.root / "out" / "r-test.work" / "ledger"
