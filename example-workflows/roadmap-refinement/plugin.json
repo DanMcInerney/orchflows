@@ -1,0 +1,12 @@
+{
+  "name": "roadmap-refinement",
+  "version": "0.1.0",
+  "description": "Turn project artifacts into a delivery roadmap with estimated stories and traceable acceptance criteria.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Roadmap refinement",
+    "shortDescription": "Refine project artifacts into test-ready epics and stories.",
+    "defaultPrompt": "Refine the supplied project artifacts into a dependency-ordered roadmap and make the next delivery slice test-ready.",
+    "category": "Productivity"
+  }
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Refine project roadmap"
+  short_description: "Turn project artifacts into test-ready epics and stories"
+policy:
+  allow_implicit_invocation: false

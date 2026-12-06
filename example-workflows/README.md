@@ -1,6 +1,6 @@
 # Stop starting every agent workflow from scratch
 
-**Save the process that worked. Use it inside the next one.** These eleven libraries show how small Markdown workflows compose into research, software, films and improvement loops. Run one whole, borrow a component or reuse its guidance.
+**Save the process that worked. Use it inside the next one.** These libraries show how small Markdown workflows compose into research, software, films and improvement loops. Run one whole, borrow a component or reuse its guidance.
 
 From an Orchflows checkout:
 
@@ -22,6 +22,7 @@ Each library below explains its inputs, dependencies, bounds and current limits.
 | [Social search](social-search/README.md) | Collect what people say across communities and the web in parallel; one fresh assessor writes the cited brief |
 | [Short video](short-video/README.md) | Make a film; review exact exports; coordinate independent films |
 | [Browser game](3d-browser-game/README.md) | Make Blender assets; independently playtest; coordinate game production |
+| [Roadmap refinement](roadmap-refinement/README.md) | Compare delivery pathways and refine project artifacts into estimated work and test-ready acceptance criteria. |
 | [Design loop](design-loop/README.md) | Brainstorm, research, design, implement, compare and analyze bounded cycles; uses shared comparison |
 | [Gauntlet loop](gauntlet-loop/README.md) | Loop each piece through a builder and a fresh blind critic until it beats a real reference; uses shared comparison |
 | [Evolve](evolve/README.md) | Improve and retain artifacts with its own evaluation and confirmation policy |

@@ -1,0 +1,6 @@
+{
+  "name": "roadmap-refinement",
+  "version": "0.1.0",
+  "description": "Turn project artifacts into a delivery roadmap with estimated stories and traceable acceptance criteria.",
+  "skills": "./skills/"
+}
